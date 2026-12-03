@@ -79,6 +79,33 @@ make
 
 `make` generates `data/clean/BCC_analysis.rds` from the included synthetic CSV, then builds the table, figure, and final report. Open `output/BCC_Analysis.html` to view the report.
 
+## Build the Docker image
+
+Start Docker Desktop on Windows or macOS, or Docker Engine on Linux. From the repository root, run:
+
+```bash
+docker build -t bcc-final-project:test .
+```
+
+The Dockerfile restores the R packages from `renv.lock`. A prebuilt image is available in the [public Docker Hub repository](https://hub.docker.com/r/hposluszny/bcc-final-project).
+
+## Generate the report with Docker
+
+From the repository root, run:
+
+```bash
+make report
+```
+
+On Windows, run this in Git Bash with Chocolatey’s GNU Make. You can also invoke it directly:
+
+```bash
+/c/ProgramData/chocolatey/bin/make.exe report
+```
+
+The target pulls the published image, creates the local `report` folder if needed, and mounts it into the container. When the run finishes, open `report/BCC_Analysis.html`. The target requires no local Docker build or R installation.
+
+
 ## Notes
 
 This project was developed for DATA 550 at Emory University.

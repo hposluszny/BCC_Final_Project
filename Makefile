@@ -3,7 +3,8 @@
 
 all: output/BCC_Analysis.html
 
-.PHONY: install
+.PHONY: all install report
+
 install:
 	Rscript -e "renv::restore(prompt = FALSE)"
 
@@ -25,3 +26,16 @@ output/figure1_bland_altman_fm_vs_dxa.png: data/clean/BCC_analysis.rds code/02_f
 # Step 4: Render final HTML report
 output/BCC_Analysis.html: BCC_Analysis.Rmd code/03_render_report.R output/table1.rds output/figure1_bland_altman_fm_vs_dxa.png data/clean/BCC_analysis.rds
 	Rscript -e 'source("code/03_render_report.R")'
+
+# Generate the report using the published Docker image
+ifeq ($(OS),Windows_NT)
+SHELL := bash
+endif
+
+report:
+	mkdir -p report
+ifeq ($(OS),Windows_NT)
+	MSYS_NO_PATHCONV=1 docker run --rm --pull=always --mount "type=bind,source=$$(pwd -W)/report,target=/report" hposluszny/bcc-final-project:latest
+else
+	docker run --rm --pull=always --mount "type=bind,source=$(CURDIR)/report,target=/report" hposluszny/bcc-final-project:latest
+endif
